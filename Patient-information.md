@@ -1,32 +1,4 @@
-/**************************************************************************************************/
-/* 
- *  
- * DO NOT ADD PACKAGE DECLARATION
- * PLEASE NOTE: THIS SKELETON FILE MUST BE PLACED UNDER DEFAULT PACKAGE OF SRC FOLDER
- * 
- * ALL THE CODING MUST BE DONE INSIDE THIS SINGLE .JAVA FILE ONLY 
- * DO NOT CREATE DEPENDENT CLASSES
- * DO NOT MODIFY CODE SKELETON 
- * DO NOT MODIFY: 
- * 		ACCESS SPECIFIERS, RETURN TYPES OR DATA TYPES, EXCEPTION CLAUSES, 
- * 	    CLASS OR METHOD NAMES IN THE SKELETON
- *  
- *  
- *  YOU MUST CODE ON THE SAME PROJECT MAPPED IN EBOX VIEW THROUGHOUT THE ASSESSMENT
- *  CLICK ON 'Problem/Project Status' BUTTON TO SEE THE PROJECT MAPPED IN EBOX
- *  
- *  YOU MUST CLICK ON 'SAVE PROJECT' BUTTON EVERY 10 MINUTES TO PERIODICALLY SAVE 
- *  CTRL + S ALONE, WILL NOT BE SUFFICIENT TO SAVE YOUR CODE IN EBOX
- *  CLICKING ON 'SAVE PROJECT' ENSURES NO LOSS OF CODE 
- * 
- *  REACH OUT TO PROCTORS FOR ANY QUERIES
- *  
- * Skeleton Version 2.0
- * Date Modified: 21-June-2016 
- */
-/*************************************************************************************************/
-
-// imports here
+package com.cts.patient;
 
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
@@ -45,29 +17,15 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
-/**
- * This class must be used to write the solution for the given requirement. No
- * additional classes must be created.
- * 
- */
 public class PatientInformationTool {
-
-	/** Logger instance */
 	private static final Logger LOG = Logger
 			.getLogger(PatientInformationTool.class.getName());
 
-	/**
-	 * @param args
-	 */
+
 	public static void main(String[] args) {
 
-		// Change this to the absolute path where you have placed the input feed
 		String filePath = "C:\\Users\\203684\\Desktop\\PatientInfo\\inputError.txt";
 
-		/*
-		 * Run the following code snippet to validate your code structure before
-		 * uploading the code. Do not edit this code.
-		 */
 		PatientInformationTool patientInformationTool = new PatientInformationTool();
 		try {
 			Map<Integer, Map> getPatientDetail = patientInformationTool
@@ -81,17 +39,8 @@ public class PatientInformationTool {
 
 	}
 
-	/**
-	 * @param filePath
-	 * @return Map<Integer, Map>
-	 * @throws PatientInformationDetailsException
-	 */
 	public Map<Integer, Map> getPatientDetails(final String filePath)
 			throws PatientInformationDetailsException {
-
-		// TODO Associate to type their code here
-		// TODO Associate to modify the return statement according to the
-		// requirement
 
 		Map<Integer, Map> patientDetails = new HashMap<Integer, Map>();
 
@@ -103,7 +52,7 @@ public class PatientInformationTool {
 
 			Map<String, List<PatientVO>> mapPatient = new HashMap<String, List<PatientVO>>();
 			Map<String, Integer> mapPhysicianCat = new HashMap<String, Integer>();
-			// Initialize the map.
+
 			initializePhysicianCategoryToPatientMap(mapPhysicianCat);
 			while ((info = br.readLine()) != null) {
 				recordDetails = info.split(";");
@@ -114,7 +63,6 @@ public class PatientInformationTool {
 				// Validate the records
 				validateInputs(recordDetails);
 
-				// Extract the records and set it in the VO.
 				PatientVO patientInformation = new PatientVO();
 
 				String name = recordDetails[0];
@@ -144,7 +92,7 @@ public class PatientInformationTool {
 				setNoOfPatientsToPhysicianCategory(mapPhysicianCat,
 						getPhysicianCategory(patientInformation
 								.getPhysicianId()));
-				// Populate the map
+
 				if (mapPatient.get(recordDetails[4]) != null) {
 					List<PatientVO> lstPatient = mapPatient
 							.get(recordDetails[4]);
@@ -155,9 +103,9 @@ public class PatientInformationTool {
 					mapPatient.put(recordDetails[4], patientList);
 				}
 			}
-			// key 1
+
 			patientDetails.put(1, mapPatient);
-			// key 2
+
 			patientDetails.put(2, mapPhysicianCat);
 
 		} catch (FileNotFoundException e) {
@@ -183,7 +131,7 @@ public class PatientInformationTool {
 		String physicianId = records[3];
 		String admissionDate = records[4];
 		String dischargeDate = records[5];
-		// All fields mandatory
+
 		if ((null != patientName && patientName.isEmpty())
 				|| (null != patientMRN && patientMRN.isEmpty())
 				|| (null != patientGender && patientGender.isEmpty())
@@ -291,7 +239,7 @@ public class PatientInformationTool {
 		} else {
 			noOfPhysicians = new Integer(1);
 		}
-		//Set tjhe value to the map
+
 		mapPhysicianCat.put(type, noOfPhysicians);
 	}
 
@@ -303,10 +251,6 @@ public class PatientInformationTool {
 	}
 }
 
-/**
- * VO class supplied part of the Skeleton. Do not modify this class
- * 
- */
 class PatientVO {
 	private String name;
 	private String mrn;
@@ -316,116 +260,62 @@ class PatientVO {
 	private Date dischargeDate;
 	private int bill;
 
-	/**
-	 * @return the name
-	 */
 	public String getName() {
 		return name;
 	}
 
-	/**
-	 * @param name
-	 *            the name to set
-	 */
 	public void setName(String name) {
 		this.name = name;
 	}
 
-	/**
-	 * @return the mrn
-	 */
 	public String getMrn() {
 		return mrn;
 	}
 
-	/**
-	 * @param mrn
-	 *            the mrn to set
-	 */
 	public void setMrn(String mrn) {
 		this.mrn = mrn;
 	}
 
-	/**
-	 * @return the gender
-	 */
 	public String getGender() {
 		return gender;
 	}
 
-	/**
-	 * @param gender
-	 *            the gender to set
-	 */
 	public void setGender(String gender) {
 		this.gender = gender;
 	}
 
-	/**
-	 * @return the physicianId
-	 */
 	public String getPhysicianId() {
 		return physicianId;
 	}
 
-	/**
-	 * @param physicianId
-	 *            the physicianId to set
-	 */
 	public void setPhysicianId(String physicianId) {
 		this.physicianId = physicianId;
 	}
 
-	/**
-	 * @return the admissionDate
-	 */
 	public Date getAdmissionDate() {
 		return admissionDate;
 	}
 
-	/**
-	 * @param admissionDate
-	 *            the admissionDate to set
-	 */
 	public void setAdmissionDate(Date admissionDate) {
 		this.admissionDate = admissionDate;
 	}
 
-	/**
-	 * @return the dischargeDate
-	 */
 	public Date getDischargeDate() {
 		return dischargeDate;
 	}
 
-	/**
-	 * @param dischargeDate
-	 *            the dischargeDate to set
-	 */
 	public void setDischargeDate(Date dischargeDate) {
 		this.dischargeDate = dischargeDate;
 	}
 
-	/**
-	 * @return the bill
-	 */
 	public int getBill() {
 		return bill;
 	}
 
-	/**
-	 * @param bill
-	 *            the bill to set
-	 */
 	public void setBill(int bill) {
 		this.bill = bill;
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.lang.Object#toString()
-	 */
 	@Override
 	public String toString() {
 		StringBuilder builder = new StringBuilder();
@@ -447,11 +337,6 @@ class PatientVO {
 		return builder.toString();
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.lang.Object#equals(java.lang.Object)
-	 */
 	@Override
 	public boolean equals(Object object) {
 		boolean isEqual = false;
@@ -465,18 +350,9 @@ class PatientVO {
 		}
 		return isEqual;
 	}
-
 }
 
-/**
- * 
- * Exception class supplied part of the Skeleton. Do not modify this class
- * 
- */
 class PatientInformationDetailsException extends Exception {
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -217307602928815575L;
 
 	public PatientInformationDetailsException(String message) {
