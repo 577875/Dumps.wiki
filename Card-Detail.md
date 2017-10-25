@@ -1,72 +1,53 @@
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /*
  * Input.txt (cardNumber|CustomerName|BillAmt|DueDate|PaymentDate)
  4000000000011|nizampatnam|1000|01012017|05012017
  4000000000012|Anusha|2000|01022017|31012017
  340000000001|swetha|3000|01032017|05032017
- 350000000002|Sravani|4000|01042017|05042017
+ 350000000002|Sravani|4000|01042017|05042017*/
 
- VISA card  -  total 16 digit,  number starts with 4
- AMEX card – total 15 digit, number starts with 34 / 37
 
- Validations – throw custom exception:
- 1.	If input text not available, not able to read (ie. For FileNotFound/IO exceptions) 
- 2.	If card number invalid (not VISA/AMEX)
- 3. Date validation(dd/MM/yyyy)
- 4. 
+package com.cts.card;
 
- Business logic:
- 1.	If customer paid bill amt before due date, then he is categorized as ‘A’ GRADE otherwise ‘B’
- 2.	For fine calculation
- a.	VISA CARD
- i.	If payment date – due date <= 5 then  fine = billAmt * 10%
- i.	If payment date – due date > 5 then  fine = billAmt * 20%
- b.	AMEX CARD
- i.	If payment date – due date <= 5 then  fine = billAmt * 10%
- ii.	If payment date – due date > 5 and billamount <15k then  fine = billAmt * 20%
- ii.	If payment date – due date > 5 and billamount>15k then fine = billAmt * 30%
- 
-NOTE: remove duplicates if same record exists, by overriding it based on the latest payment date.
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
- Expected OUTPUT (cardNumber|CustomerName|BillAmt|DueDate|PaymentDate|fine|Grade)  
- 4000000000011|nizampatnam|1000|01-01-2017|05-01-2017|100|A
- 4000000000012|Anusha|2000|01022017|31012017|200|B
- 340000000001|swetha|3000|01032017|05032017|300|B
- 350000000002|Sravani|4000|01042017|05042017|400|B
-
- Map<Integer, Map<String, CardVO>>  
-
- 1 -  4000000000011 -  card detail object
-	  4000000000012-  card detail object
-
- 2 -  340000000001-  card detail object
-      350000000002-  card detail object
-
- * 
- * 
- * 
- * */
 public class CardDetail {
 	public static void main(String[] args) {
 		CardDetail cardDetail = new CardDetail();
+		Map<Integer, Map<String, CreditCardVO>> finalMap = new HashMap<Integer, Map<String, CreditCardVO>>();
+		Map<String, CreditCardVO> visaMap = new HashMap<String, CreditCardVO>();
+		Map<String, CreditCardVO> amexMap = new HashMap<String, CreditCardVO>();
+		String filePath = "C:\\inputFile\\input.txt";
 		try {
-			System.out.println(cardDetail.calculateCardFineDetails("input.txt"));
+			finalMap = cardDetail.calculateCardFineDetails(filePath);
+
+			Iterator iterator = finalMap.keySet().iterator();
+			while (iterator.hasNext()) {
+				Integer key = (Integer) iterator.next();
+				visaMap = finalMap.get(key);
+				Collection<CreditCardVO> creditList = (Collection<CreditCardVO>) visaMap
+						.values();
+				Iterator<CreditCardVO> iterateCredit = creditList.iterator();
+
+				for (CreditCardVO credit : creditList) {
+					System.out.println(credit.getCreditCardNumber() + "|"
+							+ credit.getCustomerName() + "|"
+							+ credit.getGrade());
+				}
+
+			}
+
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 	}
 
-	public Map calculateCardFineDetails(String fileName) throws Exception {
+	private Map calculateCardFineDetails(String fileName) throws Exception {
 		Map<Integer, Map<String, CreditCardVO>> map = new HashMap<Integer, Map<String, CreditCardVO>>();
 		File file = new File(fileName);
 		if (!file.exists()) {
@@ -86,6 +67,7 @@ public class CardDetail {
 				cardVO.setBillAmount(Integer.parseInt(strArr[2]));
 				String creditCardNo = strArr[0];
 				SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+
 				sdf.setLenient(false);
 				try {
 					Date dueDate = sdf.parse(strArr[3]);
@@ -242,6 +224,7 @@ class CreditCardVO {
 				+ billAmount + ", dueDate=" + dueDate + ", paymentDate="
 				+ paymentDate + ", fine=" + fine + ", grade=" + grade + "]";
 	}
+
 }
 
 class CreditCardValidationException extends Exception {
@@ -249,3 +232,5 @@ class CreditCardValidationException extends Exception {
 		super(str);
 	}
 }
+
+
