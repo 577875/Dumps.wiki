@@ -1,14 +1,7 @@
-
-/*
- * Input.txt (cardNumber|CustomerName|BillAmt|DueDate|PaymentDate)
- 4000000000011|nizampatnam|1000|01012017|05012017
- 4000000000012|Anusha|2000|01022017|31012017
- 340000000001|swetha|3000|01032017|05032017
- 350000000002|Sravani|4000|01042017|05042017*/
+package Test1;
 
 
-package com.cts.card;
-
+import javax.smartcardio.CardException;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -16,221 +9,201 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/**
+ * Created by tripatt1 on 27/10/2017.
+ */
 public class CardDetail {
-	public static void main(String[] args) {
-		CardDetail cardDetail = new CardDetail();
-		Map<Integer, Map<String, CreditCardVO>> finalMap = new HashMap<Integer, Map<String, CreditCardVO>>();
-		Map<String, CreditCardVO> visaMap = new HashMap<String, CreditCardVO>();
-		Map<String, CreditCardVO> amexMap = new HashMap<String, CreditCardVO>();
-		String filePath = "C:\\inputFile\\input.txt";
-		try {
-			finalMap = cardDetail.calculateCardFineDetails(filePath);
 
-			Iterator iterator = finalMap.keySet().iterator();
-			while (iterator.hasNext()) {
-				Integer key = (Integer) iterator.next();
-				visaMap = finalMap.get(key);
-				Collection<CreditCardVO> creditList = (Collection<CreditCardVO>) visaMap
-						.values();
-				Iterator<CreditCardVO> iterateCredit = creditList.iterator();
+    public static void main(String[] args) throws CreditCardException, CardException {
+        CardDetail cardDetail = new CardDetail();
+        Map<Integer, Map<String, CreditCardVO>> map = cardDetail.calculateCardFineDetails("C:\\keerthi\\repository\\Practice\\src\\Test\\input");
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
 
-				for (CreditCardVO credit : creditList) {
-					System.out.println(credit.getCreditCardNumber() + "|"
-							+ credit.getCustomerName() + "|"
-							+ credit.getGrade());
-				}
+        for (Map.Entry<Integer, Map<String, CreditCardVO>> m1 : map.entrySet()) {
+            Map<String, CreditCardVO> m2 = m1.getValue();
+            for (Map.Entry<String, CreditCardVO> m3 : m2.entrySet()) {
+                CreditCardVO cr = m3.getValue();
+                System.out.println(cr.getCreditCardNumber() + "|" + cr.getCustomerName() + "|" + cr.getBillAmount() + "|" + sdf.format(cr.getDueDate()) + "|" + sdf.format(cr.getPaymentDate()) + "|" + cr.getFine() + "|" + cr.getGrade());
+            }
+        }
+    }
 
-			}
+    private Map<Integer, Map<String, CreditCardVO>> calculateCardFineDetails(String filePath) throws CreditCardException, CardException {
 
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
+        Map<Integer, Map<String, CreditCardVO>> map = new HashMap<>();
+        File file = new File(filePath);
+        if (!file.exists()) {
+            throw new CreditCardException("Invalid file path");
+        } else {
+            try {
+                BufferedReader br = new BufferedReader(new FileReader(file));
+                Map<String, CreditCardVO> visaMap = new LinkedHashMap();
+                Map<String, CreditCardVO> amexMap = new LinkedHashMap();
+                List<CreditCardVO> visaList = new ArrayList();
+                List<CreditCardVO> amexList = new ArrayList();
+                String line = null;
 
-	private Map calculateCardFineDetails(String fileName) throws Exception {
-		Map<Integer, Map<String, CreditCardVO>> map = new HashMap<Integer, Map<String, CreditCardVO>>();
-		File file = new File(fileName);
-		if (!file.exists()) {
-			throw new CreditCardValidationException("Invalid file path");
-		}
-		try {
-			BufferedReader br = new BufferedReader(new FileReader(file));
-			Map<String, CreditCardVO> visaMap = new HashMap<String, CreditCardVO>();
-			Map<String, CreditCardVO> amexMap = new HashMap<String, CreditCardVO>();
-			List<CreditCardVO> visaList = new ArrayList<CreditCardVO>();
-			List<CreditCardVO> amexList = new ArrayList<CreditCardVO>();
-			String line = null;
-			while ((line = br.readLine()) != null) {
-				CreditCardVO cardVO = new CreditCardVO();
-				String[] strArr = line.split("\\|");
-				cardVO.setCustomerName(strArr[1]);
-				cardVO.setBillAmount(Integer.parseInt(strArr[2]));
-				String creditCardNo = strArr[0];
-				SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                while ((line = br.readLine()) != null) {
+                    CreditCardVO creditCardVO = new CreditCardVO();
+                    String[] strArr = line.split("\\|");
 
-				sdf.setLenient(false);
-				try {
-					Date dueDate = sdf.parse(strArr[3]);
-					cardVO.setDueDate(dueDate);
-					Date paymentDate = sdf.parse(strArr[4]);
-					cardVO.setPaymentDate(paymentDate);
+                    // customer name and bill amount
+                    creditCardVO.setCustomerName(strArr[1]);
+                    creditCardVO.setBillAmount(Integer.valueOf(strArr[2]));
 
-				} catch (ParseException e) {
-					throw new CreditCardValidationException(
-							"invalid date format");
-				}
-				if (creditCardNo.matches("[4]{1}[0-9]{15}")) {
-					cardVO.setCreditCardNumber(creditCardNo);
-					visaList.add(cardVO);
-				} else if (creditCardNo.matches("(34|37)[0-9]{13}")) {
-					cardVO.setCreditCardNumber(creditCardNo);
-					amexList.add(cardVO);
-				} else {
-					throw new CreditCardValidationException(
-							"invalid credit card number");
-				}
-			}
+                    // credit card number
+                    String cardNumber = strArr[0];
+                    if (cardNumber.matches("[4]{1}[0-9]{15}")) {
+                        creditCardVO.setCreditCardNumber(cardNumber);
+                        visaList.add(creditCardVO);
+                    } else if (cardNumber.matches("(34|37){1}[0-9]{13}")) {
+                        creditCardVO.setCreditCardNumber(cardNumber);
+                        amexList.add(creditCardVO);
+                    } else {
+                        throw new CardException("Invalid credit card numeber");
+                    }
 
-			for (CreditCardVO cardVO : visaList) {
-				if (cardVO.getPaymentDate().getTime() < cardVO.getDueDate()
-						.getTime()) {
-					cardVO.setGrade("A");
-				} else {
-					cardVO.setGrade("B");
-					long diff = (cardVO.getPaymentDate().getTime() - cardVO
-							.getDueDate().getTime());
-					int days = (int) (diff / (1000 * 60 * 60 * 24));
-					if (days <= 5) {
-						cardVO.setFine(cardVO.getBillAmount() * 0.1);
-					} else {
-						cardVO.setFine(cardVO.getBillAmount() * 0.2);
-					}
+                    // date
+                    try {
+                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                        Date dueDate = sdf.parse(strArr[3]);
+                        creditCardVO.setDueDate(dueDate);
+                        Date paymentDate = sdf.parse(strArr[4]);
+                        creditCardVO.setPaymentDate(paymentDate);
+                    } catch (ParseException var16) {
+                        throw new CreditCardException("invalid date format");
+                    }
+                }
 
-				}
-				removeDuplicates(visaMap, cardVO);
-			}
-			for (CreditCardVO cardVO : amexList) {
-				if (cardVO.getPaymentDate().getTime() < cardVO.getDueDate()
-						.getTime()) {
-					cardVO.setGrade("A");
-				} else {
-					cardVO.setGrade("B");
-					long diff = (cardVO.getPaymentDate().getTime() - cardVO
-							.getDueDate().getTime());
-					int days = (int) (diff / (1000 * 60 * 60 * 24));
-					if (days <= 5) {
-						cardVO.setFine(cardVO.getBillAmount() * 0.1);
-					} else {
-						if (cardVO.getBillAmount() < 15000)
-							cardVO.setFine(cardVO.getBillAmount() * 0.2);
-						else
-							cardVO.setFine(cardVO.getBillAmount() * 0.3);
-					}
+                // for visaList and amex list
+                    for (CreditCardVO cardVO : visaList) {
+                        if (cardVO.getPaymentDate().getTime() < cardVO.getDueDate().getTime()) {
+                            cardVO.setGrade("A");
+                        } else {
+                            cardVO.setGrade("B");
+                            long diff = cardVO.getPaymentDate().getTime() - cardVO.getDueDate().getTime();
+                            int days = (int) (diff / 86400000L);
+                            if (days <= 5) {
+                                cardVO.setFine((double) cardVO.getBillAmount() * 0.1D);
+                            } else {
+                                cardVO.setFine((double) cardVO.getBillAmount() * 0.2D);
+                            }
+                        }
+                        removeDuplicates(visaMap,cardVO);
+                    }
 
-				}
-				removeDuplicates(amexMap, cardVO);
-			}
-			map.put(1, visaMap);
-			map.put(2, amexMap);
+                    for (CreditCardVO cardVO : amexList) {
+                        if (cardVO.getPaymentDate().getTime() < cardVO.getDueDate().getTime()) {
+                            cardVO.setGrade("A");
+                        } else {
+                            cardVO.setGrade("B");
+                            long diff = cardVO.getPaymentDate().getTime() - cardVO.getDueDate().getTime();
+                            int days = (int) (diff / 86400000L);
+                            if (days <= 5) {
+                                cardVO.setFine((double) cardVO.getBillAmount() * 0.1D);
+                            } else if (cardVO.getBillAmount() < 15000) {
+                                cardVO.setFine((double) cardVO.getBillAmount() * 0.2D);
+                            } else {
+                                cardVO.setFine((double) cardVO.getBillAmount() * 0.3D);
+                            }
+                        }
+                        removeDuplicates(amexMap,cardVO);
+                    }
+                    map.put(1, visaMap);
+                    map.put(2, amexMap);
 
-		} catch (Exception e) {
-			throw new CreditCardValidationException(e.getMessage());
-		}
-		return map;
-	}
 
-	private void removeDuplicates(Map<String, CreditCardVO> map,
-			CreditCardVO cardVO) {
-		if (map.containsKey(cardVO.getCreditCardNumber())) {
-			if (map.get(cardVO.getCreditCardNumber()).getPaymentDate()
-					.getTime() < cardVO.getPaymentDate().getTime()) {
-				map.put(cardVO.getCreditCardNumber(), cardVO);
-			}
-		} else {
-			map.put(cardVO.getCreditCardNumber(), cardVO);
-		}
-	}
+
+            } catch (Exception ex) {
+                throw new CardException(ex.getMessage());
+            }
+        }
+
+        return map;
+    }
+
+    private void removeDuplicates(Map<String, CreditCardVO> map, CreditCardVO cardVO) {
+        if(map.containsKey(cardVO.getCreditCardNumber())) {
+            if(((CreditCardVO)map.get(cardVO.getCreditCardNumber())).getPaymentDate().getTime() < cardVO.getPaymentDate().getTime()) {
+                map.put(cardVO.getCreditCardNumber(), cardVO);
+            }
+        } else {
+            map.put(cardVO.getCreditCardNumber(), cardVO);
+        }
+
+    }
 }
 
 class CreditCardVO {
-	private String creditCardNumber;
-	private String customerName;
-	private int billAmount;
-	private Date dueDate;
-	private Date paymentDate;
-	private double fine;
-	private String grade;
+    private String creditCardNumber;
+    private String customerName;
+    private int billAmount;
+    private Date dueDate;
+    private Date paymentDate;
+    private double fine;
+    private String grade;
 
-	public String getCreditCardNumber() {
-		return creditCardNumber;
-	}
+    CreditCardVO() {
+    }
 
-	public void setCreditCardNumber(String creditCardNumber) {
-		this.creditCardNumber = creditCardNumber;
-	}
+    public String getCreditCardNumber() {
+        return this.creditCardNumber;
+    }
 
-	public String getCustomerName() {
-		return customerName;
-	}
+    public void setCreditCardNumber(String creditCardNumber) {
+        this.creditCardNumber = creditCardNumber;
+    }
 
-	public void setCustomerName(String customerName) {
-		this.customerName = customerName;
-	}
+    public String getCustomerName() {
+        return this.customerName;
+    }
 
-	public int getBillAmount() {
-		return billAmount;
-	}
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
 
-	public void setBillAmount(int billAmount) {
-		this.billAmount = billAmount;
-	}
+    public int getBillAmount() {
+        return this.billAmount;
+    }
 
-	public Date getDueDate() {
-		return dueDate;
-	}
+    public void setBillAmount(int billAmount) {
+        this.billAmount = billAmount;
+    }
 
-	public void setDueDate(Date dueDate) {
-		this.dueDate = dueDate;
-	}
+    public Date getDueDate() {
+        return this.dueDate;
+    }
 
-	public Date getPaymentDate() {
-		return paymentDate;
-	}
+    public void setDueDate(Date dueDate) {
+        this.dueDate = dueDate;
+    }
 
-	public void setPaymentDate(Date paymentDate) {
-		this.paymentDate = paymentDate;
-	}
+    public Date getPaymentDate() {
+        return this.paymentDate;
+    }
 
-	public double getFine() {
-		return fine;
-	}
+    public void setPaymentDate(Date paymentDate) {
+        this.paymentDate = paymentDate;
+    }
 
-	public void setFine(double fine) {
-		this.fine = fine;
-	}
+    public double getFine() {
+        return this.fine;
+    }
 
-	public String getGrade() {
-		return grade;
-	}
+    public void setFine(double fine) {
+        this.fine = fine;
+    }
 
-	public void setGrade(String grade) {
-		this.grade = grade;
-	}
+    public String getGrade() {
+        return this.grade;
+    }
 
-	@Override
-	public String toString() {
-		return "CreditCardVO [creditCardNumber=" + creditCardNumber
-				+ ", customerName=" + customerName + ", billAmount="
-				+ billAmount + ", dueDate=" + dueDate + ", paymentDate="
-				+ paymentDate + ", fine=" + fine + ", grade=" + grade + "]";
-	}
+    public void setGrade(String grade) {
+        this.grade = grade;
+    }
 
+    public String toString() {
+        return "CreditCardVO{creditCardNumber='" + this.creditCardNumber + '\'' + ", customerName='" + this.customerName + '\'' + ", billAmount=" + this.billAmount + ", dueDate=" + this.dueDate + ", paymentDate=" + this.paymentDate + ", fine=" + this.fine + ", grade='" + this.grade + '\'' + '}';
+    }
 }
-
-class CreditCardValidationException extends Exception {
-	CreditCardValidationException(String str) {
-		super(str);
-	}
-}
-
 
