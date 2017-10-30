@@ -294,24 +294,24 @@ public void setBill(int bill) {
 @Override
 public String toString() {
 	StringBuilder builder = new StringBuilder();
-	builder.append("PatientVO [name=");
-	builder.append(name);
-	builder.append(", mrn=");
+	builder.append(" { mrn: ");
 	builder.append(mrn);
-	builder.append(", gender=");
+	builder.append(" | patientName: ");
+	builder.append(name);
+	builder.append(" | gender:");
 	builder.append(gender);
-	builder.append(", physicianId=");
+	builder.append(" | physicianId:");
 	builder.append(physicianId);
-	builder.append(", admissionDate=");
-	builder.append(admissionDate);
-	builder.append(", dischargeDate=");
-	builder.append(dischargeDate);
-	builder.append(", bill=");
+	builder.append(" | bill:");
 	builder.append(bill);
-	builder.append("]");
+	builder.append(" | admissionDate:");
+	builder.append(admissionDate);
+	builder.append(" | dischargeDate:");
+	builder.append(dischargeDate);
+	
+	builder.append("}");
 	return builder.toString();
 }
-
 @Override
 public boolean equals(Object object) {
 	boolean isEqual = false;
