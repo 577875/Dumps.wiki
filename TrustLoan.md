@@ -1,32 +1,5 @@
-/**************************************************************************************************/
-/* 
- *  
- * DO NOT ADD PACKAGE DECLARATION
- * PLEASE NOTE: THIS SKELETON FILE MUST BE PLACED UNDER DEFAULT PACKAGE OF SRC FOLDER
- * 
- * ALL THE CODING MUST BE DONE INSIDE THIS SINGLE .JAVA FILE ONLY 
- * DO NOT CREATE DEPENDENT CLASSES
- * DO NOT MODIFY CODE SKELETON 
- * DO NOT MODIFY: 
- * 		ACCESS SPECIFIERS, RETURN TYPES OR DATA TYPES, EXCEPTION CLAUSES, 
- * 	    CLASS OR METHOD NAMES IN THE SKELETON
- *  
- *  
- *  YOU MUST CODE ON THE SAME PROJECT MAPPED IN EBOX VIEW THROUGHOUT THE ASSESSMENT
- *  CLICK ON 'Problem/Project Status' BUTTON TO SEE THE PROJECT MAPPED IN EBOX
- *  
- *  YOU MUST CLICK ON 'SAVE PROJECT' BUTTON EVERY 10 MINUTES TO PERIODICALLY SAVE 
- *  CTRL + S ALONE, WILL NOT BE SUFFICIENT TO SAVE YOUR CODE IN EBOX
- *  CLICKING ON 'SAVE PROJECT' ENSURES NO LOSS OF CODE 
- * 
- *  REACH OUT TO PROCTORS FOR ANY QUERIES
- *  
- * Skeleton Version 2.0
- * Date Modified: 21-June-2016 
- */
-/*************************************************************************************************/
+package com.cts.patient;
 
-// imports goes here
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -41,442 +14,379 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
-/**
- * This class must be used to write the solution for the given requirement. No
- * additional classes must be created.
- * 
- */
-public class TrustLoanSanctioner {
-
-	/**
-	 * @param args
-	 * @throws TrustLoanException
-	 * @throws FileNotFoundException
-	 */
-	public static void main(String[] args) throws TrustLoanException,
-			FileNotFoundException {
-		// Change this to the absolute path where you have placed the input feed
-		String filePath = "D:\\abc\\input.txt";
-		// String filePath = "D:\\javaca\\ccjp.txt";
-		TrustLoanSanctioner ts = new TrustLoanSanctioner();
-		ts.loanProcessor(filePath, "30/06/2017");
-
-		/*
-		 * Run the following code snippet to validate your code structure before
-		 * uploading the code. Do not edit this code.
-		 */
-
+public class LoanTrustInsurance {
+	public static void main(String[] args) {
+		LoanTrustInsurance loanTrustInsurance = new LoanTrustInsurance();
+		String filePath = "C:\\TBOS\\workspace\\Patient\\src\\com\\cts\\patient\\input.txt";
+		try {
+			System.out.println(loanTrustInsurance.loanTrustDetails(filePath, "02/07/2015"));
+		} catch (LoanTrustException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
-	/**
-	 * @param filePath
-	 * @param sanctionDate
-	 * @return Map<Integer, Map<String, List<PolicyHolderVO>>>
-	 * @throws TrustLoanException
-	 * @throws FileNotFoundException
-	 * @throws ParseException
-	 */
-	public Map<Integer, Map<String, List<PolicyHolderVO>>> loanProcessor(
-			String filePath, String sanctionDate) throws TrustLoanException,
-			FileNotFoundException {
-
-		// TODO Associate to type their code here
-		// TODO Associate to modify the return statement according to the
-		// requirement
-		Map<String, List<PolicyHolderVO>> finalOutputmap = null;
+	public Map<Integer, Map<String, List<LoanTrustVo>>> loanTrustDetails(String filePath, String sanctionDate)
+			throws LoanTrustException {
+		Map<Integer, Map<String, List<LoanTrustVo>>> retMap = new HashMap<>();
+		Map<String, List<LoanTrustVo>> innermap1 = new HashMap<>();
+		Map<String, List<LoanTrustVo>> innermap2 = new HashMap<>();
+		List<LoanTrustVo> loanTrustList = new ArrayList<>();
+		File file = new File(filePath);
+		if (!file.exists()) {
+			throw new LoanTrustException("File should not be empty");
+		}
 		try {
-			finalOutputmap = new HashMap<String, List<PolicyHolderVO>>();
-			// List<String> inputDataList = readFromInputFile(filePath);
-			BufferedReader br = null;
-			String singleLineFromInput = null;
-			SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
+			BufferedReader br = new BufferedReader(new FileReader(file));
+			String line = null;
+			while ((line = br.readLine()) != null) {
+				LoanTrustVo loanTrustVo = new LoanTrustVo();
 
-			File file = new File(filePath);
-		//	System.out.println(file.exists());
-			if (file.exists()) {
-				br = new BufferedReader(new FileReader(filePath));
-				try {
-					List<PolicyHolderVO> elg = new ArrayList<PolicyHolderVO>();
-					List<PolicyHolderVO> nelg = new ArrayList<PolicyHolderVO>();
+				String[] loanArray = line.split(";");
 
-					while ((singleLineFromInput = br.readLine()) != null) {
-						if (singleLineFromInput != null
-								&& singleLineFromInput.length() > 0) {
-							String[] values = singleLineFromInput.split(",|;");
-							// for (String s : values)
-							// System.out.println(s);
-							boolean valResult = validateInputs(values);
-							if (!valResult) {
-								String message = "validation failed";
-								throw new TrustLoanException(message);
-							} else {
-								System.out.println(" inside else");
+				if (loanArray.length != 6) {
+					throw new LoanTrustException("All fields are Mandatory");
+				}
 
-								float sumAssurred = Float.parseFloat(values[0]
-										.substring(9, values[0].length()));
-								PolicyHolderVO pH = new PolicyHolderVO();
-								pH.setPolicyCode(values[0]);
-								pH.setPan(values[1]);
-								pH.setPolicyStartDate(format.parse(values[2]));
-								pH.setPeriod(Integer.parseInt(values[3]));
-								float accumulatedAmt = Float
-										.parseFloat(values[4]);
-								pH.setAccumulatedPremiumAmount(accumulatedAmt);
-								float reqLoanAmt = Float.parseFloat(values[5]);
-								pH.setRequestedLoanAmount(reqLoanAmt);
-								Calendar cal=Calendar.getInstance();
-								cal.setTime(pH.getPolicyStartDate());
-								cal.add(Calendar.MONTH, pH.getPeriod());
-								pH.setPolicyEndDate(cal.getTime());
-
-								
-								if (values[0].startsWith("NRM")) {
-									float percentAmt1 = (float) (0.4 * accumulatedAmt);
-									if (reqLoanAmt > percentAmt1) {
-										nelg.add(pH);
-									} else if (reqLoanAmt < percentAmt1) {
-										elg.add(pH);
-									}
-								}
-
-								if (values[0].startsWith("FST")) {
-									float percentAmt2 = (float) (0.6 * accumulatedAmt);
-									float percentAmt3 = (float) (0.7 * sumAssurred);
-									if (reqLoanAmt < percentAmt2) {
-										elg.add(pH);
-									} else if ((reqLoanAmt > percentAmt2)
-											&& (reqLoanAmt < percentAmt3)) {
-										elg.add(pH);
-									} else if ((reqLoanAmt > percentAmt2)
-											&& (reqLoanAmt > percentAmt3)) {
-										nelg.add(pH);
-									}
-								}
-
-								finalOutputmap.put("ELG", elg);
-								finalOutputmap.put("NELG", nelg);
-
-							}
-						}
-					}
-				} catch (IOException e) {
-					throw new TrustLoanException("File io exception: "
-							+ e.getMessage());
-				}finally{
-					try {
-						br.close();
-					} catch (IOException e) {
-						throw new TrustLoanException("Unable to close the buffered reader.");
+				for (String str : loanArray) {
+					if (str.isEmpty() || str.equals(null)) {
+						throw new LoanTrustException("input field should not be a null or empty");
 					}
 				}
-			} else {
-				throw new FileNotFoundException("FIle Not found exception: ");
+
+				String[] plcysplit = loanArray[0].split("-");
+				Float assuredamt = Float.parseFloat(plcysplit[2]);
+				loanTrustVo.setSumAssured(assuredamt);
+
+				if (loanArray[0].matches("((FST)|(NRM))[-]{1}[1-9]+[-]{1}[0-9]+")) {
+					loanTrustVo.setPolicyNumber(loanArray[0]);
+					//System.out.println(loanTrustVo.getPolicyNumber());
+				} else {
+					throw new LoanTrustException("Policy number is not in the specified Format");
+				}
+
+				if (loanArray[1].matches("(FR)[0-9]{3}")) {
+					loanTrustVo.setPanNumber(loanArray[1]);
+				} else {
+					throw new LoanTrustException("PAN number is not in the specified Format");
+				}
+
+				SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+				sdf.setLenient(false);
+				Date d = sdf.parse(loanArray[2]);
+				loanTrustVo.setStartDate(d);
+
+				loanTrustVo.setPeriod(Integer.parseInt(loanArray[3]));
+
+				
+
+				if (assuredamt > Float.parseFloat(loanArray[4])) {
+					loanTrustVo.setAccumulatedPremium(Float.parseFloat(loanArray[4]));;
+				} else {
+					throw new LoanTrustException("Accumulated Premium Amount should not be greater than assured amount");
+				}
+				
+				loanTrustVo.setLoanRequestAmount(Float.parseFloat(loanArray[5]));
+
+				loanTrustList.add(loanTrustVo);
 			}
+
+			List<LoanTrustVo> elgList = new ArrayList<>();
+			List<LoanTrustVo> nonElgList = new ArrayList<>();
+			List<LoanTrustVo> dupList = new ArrayList<>();
+			List<LoanTrustVo> invList = new ArrayList<>();
+
+			// To Find Duplicate Elements
+			Map<Integer, LoanTrustVo> dupMap = new HashMap<Integer, LoanTrustVo>();
+
+			for (LoanTrustVo loanTrustVo : loanTrustList) {
+
+				Calendar c = Calendar.getInstance();
+				c.setTime(loanTrustVo.getStartDate());
+				c.add(Calendar.MONTH, loanTrustVo.getPeriod());
+				Date endDate = c.getTime();
+				loanTrustVo.setEndDate(endDate);
+
+				String[] plcysplit = (loanTrustVo.getPolicyNumber()).split("-");
+				String plcyTyp = plcysplit[0];
+				Integer plcycode = Integer.parseInt(plcysplit[1]);
+				Float assuredamt = Float.parseFloat(plcysplit[2]);
+
+				if (dupMap.containsKey(plcycode)) {
+					dupList.add(dupMap.get(plcycode));
+				} else {
+					dupMap.put(plcycode, loanTrustVo);
+				}
+
+				Float reqLnAmnt = loanTrustVo.getLoanRequestAmount();
+				Float accumpremamt = loanTrustVo.getAccumulatedPremium();
+
+				if (plcyTyp.equals("FST") && reqLnAmnt < (0.6 * accumpremamt)) {
+					calculateNetPaymentEligible(loanTrustVo, sanctionDate, assuredamt);
+					elgList.add(loanTrustVo);
+				}
+
+				if (plcyTyp.equals("FST") && (reqLnAmnt > (0.6 * accumpremamt) && reqLnAmnt <(0.7 * assuredamt))) {
+					calculateNetPaymentEligible(loanTrustVo, sanctionDate, assuredamt);
+					elgList.add(loanTrustVo);
+				}
+				if (plcyTyp.equals("FST") && (reqLnAmnt > (0.6 * accumpremamt) && reqLnAmnt >(0.7 * assuredamt))) {
+					calculateNetPaymentNonEligible(loanTrustVo);
+					nonElgList.add(loanTrustVo);
+				}
+
+				if (plcyTyp.equals("NRM") && reqLnAmnt > (0.4 * accumpremamt)) {
+					calculateNetPaymentNonEligible(loanTrustVo);
+					nonElgList.add(loanTrustVo);
+				}
+
+				if (plcyTyp.equals("NRM") && reqLnAmnt <(0.4 * accumpremamt)) {
+					calculateNetPaymentEligible(loanTrustVo, sanctionDate, assuredamt);
+					elgList.add(loanTrustVo);
+				}
+
+				
+
+				if (reqLnAmnt > assuredamt) {
+					invList.add(loanTrustVo);
+				}
+			}
+
+			innermap1.put("ELG", elgList);
+			innermap1.put("NELG", nonElgList);
+			innermap2.put("DUP", dupList);
+			innermap2.put("INV", invList);
+
+			retMap.put(1, innermap1);
+			retMap.put(2, innermap2);
+
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block
-			throw new FileNotFoundException("File Not found exception: "
-					+ e.getMessage());
+			throw new LoanTrustException(e);
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			throw new LoanTrustException(e);
 		} catch (ParseException e) {
-			throw new TrustLoanException("File Parse exception: "
-					+ e.getMessage());
+			// TODO Auto-generated catch block
+			throw new LoanTrustException(e);
 		}
-		Map<Integer, Map<String, List<PolicyHolderVO>>> map=new HashMap<Integer, Map<String, List<PolicyHolderVO>>>();
-	
+
+		return retMap;
+
+	}
+
+	private void calculateNetPaymentEligible(LoanTrustVo loanTrustVo, String sanctionDate, Float assuredamt) {
+		// TODO Auto-generated method stub
 		
-	//	System.out.println(finalOutputmap);
-		return null;// TODO Change this return value
-
-	}
-
-	private boolean validateInputs(final String[] str)
-			throws TrustLoanException {
-		boolean result = true;
-		final String POLICY_CODE = "(\\w{3})(-)(\\d{4})(-)([0-9]*$)";
-		String sumAssurred = str[0].substring(9, str[0].length());
-
-		// All fields mandatory
-		if (str[0].isEmpty() || str[1].isEmpty() || str[2].isEmpty()
-				|| str[3].isEmpty() || str[4].isEmpty() || str[5].isEmpty()) {
-			System.out.println("All fileds are mandatory validation failed");
-			result = false;
-		}
-
-		// validation 2
-		if (!(Pattern.matches("[FR0-9]{5}", str[1]))) {
-			System.out.println("PAN is invalid");
-			result = false;
-		}
-
-		// validation 3
-		Pattern p1 = Pattern.compile(POLICY_CODE);
-
-		if (p1.matcher(str[0]).matches()) {
-
-			String type = str[0].substring(0, 3);
-			String policyNo = str[0].substring(4, 8);
-
-			// validation 4
-			if (!(type.startsWith("FST") || type.startsWith("NRM"))) {
-				System.out.println("Invalid Policy type");
-				result = false;
-			}
-
-			if (Integer.parseInt(policyNo) < 0) {
-				result = false;
-				System.out.println("Policy number is a non zero value");
-			}
-			// validation 6
-			for (Character c : sumAssurred.toCharArray()) {
-				if (!Character.isDigit(c)) {
-					result = false;
-					System.out.println("Sum Assured is not a number");
-					break;
-				}
-			}
-		} else {
-			System.out.println("Invalid Policy Code");
-			result = false;
-		}
-
-		// validation 7
-		if (!isValidDate(str[2])) {
-			System.out.println("Date is Invalid Format");
-			result = false;
-		}
-//TODO
-		// validation 8
-		/*if (!(Integer.parseInt(str[4]) < Integer.parseInt(sumAssurred))) {
-			System.out.println("Date is Invalid Format");
-			result = false;
-		}*/
-
-		return result;
-
-	}
-
-	public static boolean isValidDate(String inDate) {
-		SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-		dateFormat.setLenient(false);
+		int loanPeriod = 0;
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		Date d = null;
 		try {
-			dateFormat.parse(inDate.trim());
-		} catch (ParseException pe) {
-			return false;
+			d = sdf.parse(sanctionDate);
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
-		return true;
+		Calendar c1 = Calendar.getInstance();
+		c1.setTime(d);
+		Calendar c2 = Calendar.getInstance();
+		c2.setTime(loanTrustVo.getEndDate());
+		int years = c2.get(Calendar.YEAR) - c1.get(Calendar.YEAR);
+		int months = c2.get(Calendar.MONTH) - c1.get(Calendar.MONTH);
+		int datediff = c2.get(Calendar.DATE) - c1.get(Calendar.DATE);
+		if (datediff < 0) {
+			loanPeriod = ((years * 12) + (months))- 1;
+		} else {
+			loanPeriod = (years * 12) + months;
+		}
+		//System.out.println(loanPeriod);
+		Float premAmt = assuredamt/loanTrustVo.getPeriod();
+		//System.out.println(premAmt);
+		Float interestAmount =  (float) ((loanTrustVo.getLoanRequestAmount()* 1.2 * loanPeriod) / 100);
+		System.out.println(interestAmount);
+		Float increaseinprem = (loanTrustVo.getLoanRequestAmount() + interestAmount)/loanTrustVo.getPeriod();
+		Float netPaymentValue = premAmt + increaseinprem;
+		loanTrustVo.setNetPremiumAmount(netPaymentValue);
 	}
 
+	private void calculateNetPaymentNonEligible(LoanTrustVo loanTrustVo) {
+		// TODO Auto-generated method stub
+		loanTrustVo.setNetPremiumAmount(loanTrustVo.getAccumulatedPremium());
+	}
 }
 
-/**
- * VO class supplied part of the Skeleton. Do not modify this class
- * 
- */
-class PolicyHolderVO {
-	private String policyCode;
-	private String pan;
-	private Date policyStartDate;
-	private int period;
-	private float accumulatedPremiumAmount;
-	private float requestedLoanAmount;
-	private Date policyEndDate;
-	private float netPremiumAmount;
 
-	/**
-	 * @return the policyCode
-	 */
-	public String getPolicyCode() {
-		return policyCode;
-	}
+ class LoanTrustException extends Exception {
 
-	/**
-	 * @param policyCode
-	 *            the policyCode to set
-	 */
-	public void setPolicyCode(String policyCode) {
-		this.policyCode = policyCode;
-	}
-
-	/**
-	 * @return the pan
-	 */
-	public String getPan() {
-		return pan;
-	}
-
-	/**
-	 * @param pan
-	 *            the pan to set
-	 */
-	public void setPan(String pan) {
-		this.pan = pan;
-	}
-
-	/**
-	 * @return the policyStartDate
-	 */
-	public Date getPolicyStartDate() {
-		return policyStartDate;
-	}
-
-	/**
-	 * @param policyStartDate
-	 *            the policyStartDate to set
-	 */
-	public void setPolicyStartDate(Date policyStartDate) {
-		this.policyStartDate = policyStartDate;
-	}
-
-	/**
-	 * @return the period
-	 */
-	public int getPeriod() {
-		return period;
-	}
-
-	/**
-	 * @param period
-	 *            the period to set
-	 */
-	public void setPeriod(int period) {
-		this.period = period;
-	}
-
-	/**
-	 * @return the accumulatedPremiumAmount
-	 */
-	public float getAccumulatedPremiumAmount() {
-		return accumulatedPremiumAmount;
-	}
-
-	/**
-	 * @param accumulatedPremiumAmount
-	 *            the accumulatedPremiumAmount to set
-	 */
-	public void setAccumulatedPremiumAmount(float accumulatedPremiumAmount) {
-		this.accumulatedPremiumAmount = accumulatedPremiumAmount;
-	}
-
-	/**
-	 * @return the requestedLoanAmount
-	 */
-	public float getRequestedLoanAmount() {
-		return requestedLoanAmount;
-	}
-
-	/**
-	 * @param requestedLoanAmount
-	 *            the requestedLoanAmount to set
-	 */
-	public void setRequestedLoanAmount(float requestedLoanAmount) {
-		this.requestedLoanAmount = requestedLoanAmount;
-	}
-
-	/**
-	 * @return the policyEndDate
-	 */
-	public Date getPolicyEndDate() {
-		return policyEndDate;
-	}
-
-	/**
-	 * @param policyEndDate
-	 *            the policyEndDate to set
-	 */
-	public void setPolicyEndDate(Date policyEndDate) {
-		this.policyEndDate = policyEndDate;
-	}
-
-	/**
-	 * @return the netPremiumAmount
-	 */
-	public float getNetPremiumAmount() {
-		return netPremiumAmount;
-	}
-
-	/**
-	 * @param netPremiumAmount
-	 *            the netPremiumAmount to set
-	 */
-	public void setNetPremiumAmount(float netPremiumAmount) {
-		this.netPremiumAmount = netPremiumAmount;
-	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.lang.Object#toString()
-	 */
-	@Override
-	public String toString() {
-		StringBuilder builder = new StringBuilder();
-		builder.append("PolicyHolderVO [policyCode=");
-		builder.append(policyCode);
-		builder.append(", pan=");
-		builder.append(pan);
-		builder.append(", policyStartDate=");
-		builder.append(policyStartDate);
-		builder.append(", period=");
-		builder.append(period);
-		builder.append(", accumulatedPremiumAmount=");
-		builder.append(accumulatedPremiumAmount);
-		builder.append(", requestedLoanAmount=");
-		builder.append(requestedLoanAmount);
-		builder.append(", policyEndDate=");
-		builder.append(policyEndDate);
-		builder.append(", netPremiumAmount=");
-		builder.append(netPremiumAmount);
-		builder.append("]");
-		return builder.toString();
-	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.lang.Object#equals(java.lang.Object)
-	 */
-	@Override
-	public boolean equals(Object object) {
-		boolean isEqual = false;
-		PolicyHolderVO other = (PolicyHolderVO) object;
-		System.out.println(this.getPolicyEndDate());
-		System.out.println(other.getPolicyEndDate());
-		if ((this.getPolicyCode().equals(other.getPolicyCode()))
-				&& (this.getPolicyStartDate()
-						.equals(other.getPolicyStartDate()))
-				&& (this.getAccumulatedPremiumAmount() == other
-						.getAccumulatedPremiumAmount())) {
-			isEqual = true;
-		}
-		return isEqual;
-	}
-
-}
-
-/**
- * 
- * Exception class supplied part of the Skeleton. Do not modify this class
- * 
- */
-class TrustLoanException extends Exception {
-
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
 
-	public TrustLoanException(Throwable throwable) {
+	public LoanTrustException(String msg) {
+		super(msg);
+	}
+
+	public LoanTrustException(Throwable throwable) {
 		super(throwable);
 	}
 
-	public TrustLoanException(String message) {
-		super(message);
-
+	public LoanTrustException(String msg, Throwable throwable) {
+		super(msg, throwable);
 	}
+}
 
-	public TrustLoanException(String message, Throwable throwable) {
-		super(message, throwable);
+
+
+
+ class LoanTrustVo {
+	private String policyNumber;
+	private String panNumber;
+	private Date startDate;
+	private Integer period;
+	
+
+	private float loanRequestAmount;
+	private float sumAssured;
+	private Date endDate;
+	private float accumulatedPremium;
+	private float netPremiumAmount;
+	@Override
+	public String toString() {
+		return "LoanTrustVo [policyNumber=" + policyNumber + ", panNumber=" + panNumber + ", startDate=" + startDate
+				+ ", period=" + period + ", loanRequestAmount=" + loanRequestAmount + ", sumAssured=" + sumAssured
+				+ ", endDate=" + endDate + ", accumulatedPremium=" + accumulatedPremium + ", netPremiumAmount="
+				+ netPremiumAmount + "]";
 	}
+	public LoanTrustVo() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+	public LoanTrustVo(String policyNumber, String panNumber, Date startDate, Integer period, float loanRequestAmount,
+			float sumAssured, Date endDate, float accumulatedPremium, float netPremiumAmount) {
+		super();
+		this.policyNumber = policyNumber;
+		this.panNumber = panNumber;
+		this.startDate = startDate;
+		this.period = period;
+		this.loanRequestAmount = loanRequestAmount;
+		this.sumAssured = sumAssured;
+		this.endDate = endDate;
+		this.accumulatedPremium = accumulatedPremium;
+		this.netPremiumAmount = netPremiumAmount;
+	}
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + Float.floatToIntBits(accumulatedPremium);
+		result = prime * result + ((endDate == null) ? 0 : endDate.hashCode());
+		result = prime * result + Float.floatToIntBits(loanRequestAmount);
+		result = prime * result + Float.floatToIntBits(netPremiumAmount);
+		result = prime * result + ((panNumber == null) ? 0 : panNumber.hashCode());
+		result = prime * result + ((period == null) ? 0 : period.hashCode());
+		result = prime * result + ((policyNumber == null) ? 0 : policyNumber.hashCode());
+		result = prime * result + ((startDate == null) ? 0 : startDate.hashCode());
+		result = prime * result + Float.floatToIntBits(sumAssured);
+		return result;
+	}
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		LoanTrustVo other = (LoanTrustVo) obj;
+		if (Float.floatToIntBits(accumulatedPremium) != Float.floatToIntBits(other.accumulatedPremium))
+			return false;
+		if (endDate == null) {
+			if (other.endDate != null)
+				return false;
+		} else if (!endDate.equals(other.endDate))
+			return false;
+		if (Float.floatToIntBits(loanRequestAmount) != Float.floatToIntBits(other.loanRequestAmount))
+			return false;
+		if (Float.floatToIntBits(netPremiumAmount) != Float.floatToIntBits(other.netPremiumAmount))
+			return false;
+		if (panNumber == null) {
+			if (other.panNumber != null)
+				return false;
+		} else if (!panNumber.equals(other.panNumber))
+			return false;
+		if (period == null) {
+			if (other.period != null)
+				return false;
+		} else if (!period.equals(other.period))
+			return false;
+		if (policyNumber == null) {
+			if (other.policyNumber != null)
+				return false;
+		} else if (!policyNumber.equals(other.policyNumber))
+			return false;
+		if (startDate == null) {
+			if (other.startDate != null)
+				return false;
+		} else if (!startDate.equals(other.startDate))
+			return false;
+		if (Float.floatToIntBits(sumAssured) != Float.floatToIntBits(other.sumAssured))
+			return false;
+		return true;
+	}
+	public String getPolicyNumber() {
+		return policyNumber;
+	}
+	public void setPolicyNumber(String policyNumber) {
+		this.policyNumber = policyNumber;
+	}
+	public String getPanNumber() {
+		return panNumber;
+	}
+	public void setPanNumber(String panNumber) {
+		this.panNumber = panNumber;
+	}
+	public Date getStartDate() {
+		return startDate;
+	}
+	public void setStartDate(Date startDate) {
+		this.startDate = startDate;
+	}
+	public Integer getPeriod() {
+		return period;
+	}
+	public void setPeriod(Integer period) {
+		this.period = period;
+	}
+	public float getLoanRequestAmount() {
+		return loanRequestAmount;
+	}
+	public void setLoanRequestAmount(float loanRequestAmount) {
+		this.loanRequestAmount = loanRequestAmount;
+	}
+	public float getSumAssured() {
+		return sumAssured;
+	}
+	public void setSumAssured(float sumAssured) {
+		this.sumAssured = sumAssured;
+	}
+	public Date getEndDate() {
+		return endDate;
+	}
+	public void setEndDate(Date endDate) {
+		this.endDate = endDate;
+	}
+	public float getAccumulatedPremium() {
+		return accumulatedPremium;
+	}
+	public void setAccumulatedPremium(float accumulatedPremium) {
+		this.accumulatedPremium = accumulatedPremium;
+	}
+	public float getNetPremiumAmount() {
+		return netPremiumAmount;
+	}
+	public void setNetPremiumAmount(float netPremiumAmount) {
+		this.netPremiumAmount = netPremiumAmount;
+	}
+	
 
 }
+
